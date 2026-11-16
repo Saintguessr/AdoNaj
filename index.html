@@ -1358,7 +1358,7 @@
     playlistSongsContainer.innerHTML = html;
   }
 
-  playlistSongsContainer.addEventListener('click', e => {
+  playlistSongsContainer.addEventListener('click', async e => {
     const upBtn = e.target.closest('button.pld-up');
     const downBtn = e.target.closest('button.pld-down');
     const remBtn = e.target.closest('button.pld-remove');
@@ -1381,9 +1381,16 @@
     }
     if(remBtn){
       const i = parseInt(remBtn.dataset.i,10);
-      updatePlaylist(currentPlaylistId, pl => { pl.songs.splice(i,1); });
-      renderPlaylistSongs();
-      renderPlaylistDetailHeader();
+      const pl = getPlaylist(currentPlaylistId);
+      const songTitle = (pl && pl.songs[i]) ? pl.songs[i] : '';
+      const msg = songTitle
+        ? 'Czy na pewno usunąć pieśń "' + songTitle + '" z setlisty?'
+        : 'Czy na pewno usunąć tę pieśń z setlisty?';
+      if(await customConfirm(msg)){
+        updatePlaylist(currentPlaylistId, p => { p.songs.splice(i,1); });
+        renderPlaylistSongs();
+        renderPlaylistDetailHeader();
+      }
       return;
     }
     if(songBtn && songBtn.dataset.idx !== undefined){
